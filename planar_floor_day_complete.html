@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planar Monitor Floor Day - Order Entry & Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: #1a1a1a;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #2563eb;
+            color: #2563eb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background: #2563eb;
+            color: white;
+        }
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(37, 99, 235, 0.2);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            font-size: 18px;
+            color: #2563eb;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #eff6ff;
+            border: 2px solid #2563eb;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 4px;
+        }
+        .stat-detail {
+            font-size: 12px;
+            color: #888;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 16px;
+        }
+        table thead {
+            background: #f3f4f6;
+            border-bottom: 2px solid #2563eb;
+        }
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+        }
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        table tr:hover {
+            background: #fafafa;
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .delete-btn:hover {
+            background: #2563eb;
+        }
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .message.success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+        .message.error {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #7f1d1d;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .rep-summary {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 4px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .rep-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .rep-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            font-size: 12px;
+        }
+        .rep-stat {
+            background: white;
+            padding: 8px;
+            border-radius: 3px;
+            text-align: center;
+        }
+        .rep-stat-label {
+            color: #666;
+            font-size: 10px;
+            margin-bottom: 3px;
+        }
+        .rep-stat-value {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .rep-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            table {
+                font-size: 11px;
+            }
+            table th, table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ Planar Monitor Floor Day</h1>
+            <p>FRIDAY 5/10 | 1,893 Units In Stock | ORDER ENTRY & LIVE DASHBOARD</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('brief')">📋 Brief</button>
+            <button class="tab-button" onclick="switchTab('entry')">📝 Enter Order</button>
+            <button class="tab-button" onclick="switchTab('dashboard')">📊 Live Dashboard</button>
+        </div>
+
+        <!-- BRIEF TAB -->
+        <div id="brief" class="tab-content active">
+            <div class="section">
+                <h2>⚡ What's On The Table</h2>
+                <p><strong>1,893 Planar monitors in Miami warehouse NOW.</strong> You have TODAY to place orders in Distritech app. Ship window: 5/22 (12 days).</p>
+                
+                <div style="background: #eff6ff; border: 2px solid #2563eb; border-radius: 6px; padding: 14px; margin-bottom: 16px;">
+                    <p style="font-size: 13px; color: #333; font-weight: 600; margin-bottom: 8px;">🚨 HARD DEADLINE</p>
+                    <p style="font-size: 12px; color: #555;"><strong>Orders entered TODAY</strong> are the only ones that count for spiff.</p>
+                    <p style="font-size: 12px; color: #555; margin-top: 6px;"><strong>Ship by 5/22</strong> (12 days to fulfill)</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px;">
+                    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 12px;">
+                        <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Model 1</div>
+                        <div style="font-size: 12px; color: #333; margin-bottom: 4px;"><strong>P2250MW (22" w/ Speakers)</strong></div>
+                        <div style="font-size: 12px; color: #2563eb; font-weight: bold;">908 units</div>
+                    </div>
+                    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 12px;">
+                        <div style="font-size: 11px; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Model 2</div>
+                        <div style="font-size: 12px; color: #333; margin-bottom: 4px;"><strong>PLN2200 (21.5")</strong></div>
+                        <div style="font-size: 12px; color: #2563eb; font-weight: bold;">985 units</div>
+                    </div>
+                </div>
+
+                <p style="font-size: 12px; color: #666;">Cost: $28/unit | Target: $35–$40/unit</p>
+            </div>
+
+            <div class="section">
+                <h2>💰 Spiff You Earn</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 12px; text-align: center;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 6px;">$35–$39.98</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #2563eb;">$0.50/unit</div>
+                    </div>
+                    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 12px; text-align: center;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 6px;">$39.99+</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #2563eb;">$1.00/unit</div>
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: #666;"><strong>Example:</strong> 200 units @ $38 = 200 × $0.50 = <strong>$100 spiff</strong> for you</p>
+            </div>
+
+            <div class="section">
+                <h2>✅ Rules (Keep It Clean)</h2>
+                <ol style="margin-left: 20px; font-size: 12px;">
+                    <li style="margin-bottom: 6px; color: #555;">Orders must be entered in the entry form TODAY or in Distritech app TODAY</li>
+                    <li style="margin-bottom: 6px; color: #555;">Sell at $35–$40. No lower. If stuck, ask Camilo.</li>
+                    <li style="margin-bottom: 6px; color: #555;">Ship by 5/22. Warehouse has 12 days to fulfill.</li>
+                    <li style="margin-bottom: 6px; color: #555;">Returns keep spiff. Customer returns it after ship? You keep your money.</li>
+                    <li style="margin-bottom: 6px; color: #555;">Once stock is gone, it's gone. 1,893 units total.</li>
+                </ol>
+            </div>
+
+            <div class="section">
+                <h2>🎯 Your Moves (TODAY)</h2>
+                <div style="background: #eff6ff; border-left: 4px solid #0284c7; padding: 14px; margin-bottom: 12px; border-radius: 4px;">
+                    <p style="font-size: 12px; color: #333; font-weight: 600; margin-bottom: 6px;">By 12 PM Today</p>
+                    <ul style="margin-left: 16px; font-size: 12px; color: #555;">
+                        <li>Pick your top 5–10 customers</li>
+                        <li>Call/message: "22-inch Planar monitors, $38–40/ea, stock in Miami, ships this week. Order now?"</li>
+                        <li>Get verbal commitment — price & quantity</li>
+                    </ul>
+                </div>
+                <div style="background: #eff6ff; border-left: 4px solid #0284c7; padding: 14px; border-radius: 4px;">
+                    <p style="font-size: 12px; color: #333; font-weight: 600; margin-bottom: 6px;">By 5 PM Today</p>
+                    <ul style="margin-left: 16px; font-size: 12px; color: #555;">
+                        <li><strong>Enter order in the form below or in Distritech app</strong></li>
+                        <li>Customer, units, model, price</li>
+                        <li>Click "Add Order" and watch it appear in the dashboard</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📋 Context</h2>
+                <p style="font-size: 12px; color: #555; margin-bottom: 12px;">
+                    <strong>We're testing TODAY whether this product/spiff model generates real orders.</strong> Orders entered TODAY are the only ones that count.
+                </p>
+                <p style="font-size: 12px; color: #555;">
+                    If we move significant volume today (>500 units), we move to the next phase: a larger vendor lot (4,483 more units at $25 cost). But we only commit if this floor day proves demand.
+                </p>
+            </div>
+        </div>
+
+        <!-- ORDER ENTRY TAB -->
+        <div id="entry" class="tab-content">
+            <div class="section">
+                <h2>📝 Enter a New Order</h2>
+                <div id="entryMessage"></div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="salesAssociate">Distritech Sales Associate Name *</label>
+                        <input type="text" id="salesAssociate" placeholder="e.g., Jimmy Lugo">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerCode">Customer Code *</label>
+                        <input type="text" id="customerCode" placeholder="e.g., GUAT-RES-001">
+                    </div>
+                    <div class="form-group">
+                        <label for="model">Monitor Model *</label>
+                        <select id="model">
+                            <option value="">Select model...</option>
+                            <option value="P2250MW">P2250MW (22" w/ Speakers)</option>
+                            <option value="PLN2200">PLN2200 (21.5")</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="units">Number of Units *</label>
+                        <input type="number" id="units" placeholder="100" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="pricePerUnit">Price Per Unit ($) *</label>
+                        <input type="number" id="pricePerUnit" placeholder="38.00" min="35" max="40" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="expectedShip">Expected Ship Date *</label>
+                        <input type="date" id="expectedShip">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="addOrder()">✅ Add Order</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content">
+            <div class="section">
+                <h2>📊 Live Dashboard</h2>
+                
+                <div class="dashboard">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" id="totalOrders">0</div>
+                        <div class="stat-detail">orders entered today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Units</div>
+                        <div class="stat-value" id="totalUnits">0</div>
+                        <div class="stat-detail">across all orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-value" id="totalRevenue">$0</div>
+                        <div class="stat-detail">sum of all orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Spiff Cost</div>
+                        <div class="stat-value" id="totalSpiff">$0</div>
+                        <div class="stat-detail">to be paid out</div>
+                    </div>
+                </div>
+
+                <div style="background: #f3f4f6; padding: 12px; border-radius: 4px; margin-bottom: 16px; font-size: 12px; color: #555;">
+                    <strong>Inventory Status:</strong> 1,893 units available | <span id="remainingUnits">1,893</span> remaining | <span id="soldPercent">0</span>% sold
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>👥 Rep Summary</h2>
+                <div id="repSummary"></div>
+            </div>
+
+            <div class="section">
+                <h2>📋 All Orders</h2>
+                <div id="ordersTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data from localStorage (cleared on page load for demo)
+        let orders = [];
+
+        // Set today's date as default
+        document.getElementById('expectedShip').valueAsDate = new Date();
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Refresh dashboard when switching to it
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            }
+        }
+
+        function addOrder() {
+            const salesAssociate = document.getElementById('salesAssociate').value;
+            const customerCode = document.getElementById('customerCode').value;
+            const model = document.getElementById('model').value;
+            const units = parseInt(document.getElementById('units').value);
+            const pricePerUnit = parseFloat(document.getElementById('pricePerUnit').value);
+            const expectedShip = document.getElementById('expectedShip').value;
+
+            // Validation
+            if (!salesAssociate || !customerCode || !model || !units || !pricePerUnit || !expectedShip) {
+                showMessage('entryMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+
+            if (units < 1) {
+                showMessage('entryMessage', 'Units must be at least 1', 'error');
+                return;
+            }
+
+            if (pricePerUnit < 35 || pricePerUnit > 40) {
+                showMessage('entryMessage', 'Price must be between $35 and $40', 'error');
+                return;
+            }
+
+            // Calculate spiff
+            let spiffPerUnit = 0;
+            if (pricePerUnit >= 39.99) {
+                spiffPerUnit = 1.00;
+            } else if (pricePerUnit >= 35) {
+                spiffPerUnit = 0.50;
+            }
+
+            const totalRevenue = units * pricePerUnit;
+            const totalSpiff = units * spiffPerUnit;
+
+            // Create order object
+            const order = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                salesAssociate,
+                customerCode,
+                model,
+                units,
+                pricePerUnit,
+                spiffPerUnit,
+                totalRevenue,
+                totalSpiff,
+                expectedShip
+            };
+
+            // Add to orders array
+            orders.push(order);
+            localStorage.setItem('planarOrders', JSON.stringify(orders));
+
+            // Show success message
+            showMessage('entryMessage', `✅ Order added! ${units} units @ $${pricePerUnit.toFixed(2)} = $${totalSpiff.toFixed(2)} spiff for you`, 'success');
+
+            // Clear form
+            clearForm();
+
+            // Update dashboard
+            updateDashboard();
+        }
+
+        function clearForm() {
+            document.getElementById('salesAssociate').value = '';
+            document.getElementById('customerCode').value = '';
+            document.getElementById('model').value = '';
+            document.getElementById('units').value = '';
+            document.getElementById('pricePerUnit').value = '';
+            document.getElementById('expectedShip').valueAsDate = new Date();
+            document.getElementById('entryMessage').innerHTML = '';
+        }
+
+        function deleteOrder(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            localStorage.setItem('planarOrders', JSON.stringify(orders));
+            updateDashboard();
+            showMessage('entryMessage', 'Order deleted', 'error');
+        }
+
+        function updateDashboard() {
+            if (orders.length === 0) {
+                document.getElementById('ordersTable').innerHTML = '<div class="empty-state">No orders entered yet. Switch to "Enter Order" to add your first deal!</div>';
+                document.getElementById('repSummary').innerHTML = '<div class="empty-state">No rep activity yet.</div>';
+                document.getElementById('totalOrders').textContent = '0';
+                document.getElementById('totalUnits').textContent = '0';
+                document.getElementById('totalRevenue').textContent = '$0';
+                document.getElementById('totalSpiff').textContent = '$0';
+                document.getElementById('remainingUnits').textContent = '1,893';
+                document.getElementById('soldPercent').textContent = '0';
+                return;
+            }
+
+            // Calculate totals
+            let totalOrders = orders.length;
+            let totalUnits = orders.reduce((sum, o) => sum + o.units, 0);
+            let totalRevenue = orders.reduce((sum, o) => sum + o.totalRevenue, 0);
+            let totalSpiff = orders.reduce((sum, o) => sum + o.totalSpiff, 0);
+            let remainingUnits = 1893 - totalUnits;
+            let soldPercent = Math.round((totalUnits / 1893) * 100);
+
+            // Update stat cards
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalUnits').textContent = totalUnits.toLocaleString();
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+            document.getElementById('totalSpiff').textContent = '$' + totalSpiff.toFixed(2);
+            document.getElementById('remainingUnits').textContent = remainingUnits.toLocaleString();
+            document.getElementById('soldPercent').textContent = soldPercent;
+
+            // Build rep summary
+            const repStats = {};
+            orders.forEach(o => {
+                if (!repStats[o.salesAssociate]) {
+                    repStats[o.salesAssociate] = {
+                        units: 0,
+                        orders: 0,
+                        revenue: 0,
+                        spiff: 0
+                    };
+                }
+                repStats[o.salesAssociate].units += o.units;
+                repStats[o.salesAssociate].orders += 1;
+                repStats[o.salesAssociate].revenue += o.totalRevenue;
+                repStats[o.salesAssociate].spiff += o.totalSpiff;
+            });
+
+            let repSummaryHTML = '';
+            Object.keys(repStats).sort().forEach(rep => {
+                const stats = repStats[rep];
+                repSummaryHTML += `
+                    <div class="rep-summary">
+                        <div class="rep-name">🏆 ${rep}</div>
+                        <div class="rep-stats">
+                            <div class="rep-stat">
+                                <div class="rep-stat-label">Orders</div>
+                                <div class="rep-stat-value">${stats.orders}</div>
+                            </div>
+                            <div class="rep-stat">
+                                <div class="rep-stat-label">Units</div>
+                                <div class="rep-stat-value">${stats.units}</div>
+                            </div>
+                            <div class="rep-stat">
+                                <div class="rep-stat-label">Revenue</div>
+                                <div class="rep-stat-value">$${stats.revenue.toFixed(0)}</div>
+                            </div>
+                            <div class="rep-stat">
+                                <div class="rep-stat-label">Spiff</div>
+                                <div class="rep-stat-value">$${stats.spiff.toFixed(0)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('repSummary').innerHTML = repSummaryHTML;
+
+            // Build orders table
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Sales Associate</th>
+                            <th>Customer Code</th>
+                            <th>Model</th>
+                            <th>Units</th>
+                            <th>Price/Unit</th>
+                            <th>Spiff/Unit</th>
+                            <th>Total Spiff</th>
+                            <th>Ship Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            orders.forEach(o => {
+                tableHTML += `
+                    <tr>
+                        <td>${o.time}</td>
+                        <td><strong>${o.salesAssociate}</strong></td>
+                        <td>${o.customerCode}</td>
+                        <td>${o.model}</td>
+                        <td><strong>${o.units}</strong></td>
+                        <td>$${o.pricePerUnit.toFixed(2)}</td>
+                        <td>$${o.spiffPerUnit.toFixed(2)}</td>
+                        <td><strong style="color: #2563eb;">$${o.totalSpiff.toFixed(2)}</strong></td>
+                        <td>${o.expectedShip}</td>
+                        <td><button class="delete-btn" onclick="deleteOrder(${o.id})">Delete</button></td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f3f4f6; font-weight: bold;">
+                            <td colspan="4">TOTAL</td>
+                            <td>${totalUnits}</td>
+                            <td></td>
+                            <td></td>
+                            <td style="color: #2563eb;">$${totalSpiff.toFixed(2)}</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+
+            document.getElementById('ordersTable').innerHTML = tableHTML;
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 4000);
+        }
+
+        // Initial dashboard update
+        updateDashboard();
+    </script>
+</body>
+</html>
